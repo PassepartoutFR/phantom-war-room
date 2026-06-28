@@ -77,7 +77,18 @@ Every finding ships with:
 
 ## 🚀 Quick start
 
-**Requirements:** Python 3.11+ · Node.js 18+
+### 🐳 Docker (recommended — no Python/Node needed)
+
+```bash
+docker run --rm -p 8765:8765 ghcr.io/passepartoutfr/phantom-war-room:latest
+```
+
+Then open **http://localhost:8765**. The image is published automatically by CI
+on every release. Cross-platform (Windows / macOS / Linux), no local toolchain.
+
+---
+
+**From source — requirements:** Python 3.11+ · Node.js 18+
 
 ### Windows (one command)
 

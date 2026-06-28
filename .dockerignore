@@ -1,0 +1,14 @@
+# keep the build context small & reproducible
+.git
+.github
+.claude
+**/node_modules
+**/dist
+**/__pycache__
+**/*.pyc
+*.md
+LICENSE
+.gitignore
+.gitattributes
+*.ps1
+scratch
