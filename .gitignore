@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# Node / frontend build
+node_modules/
+frontend/dist/
+npm-debug.log*
+yarn-error.log*
+
+# Logs / data
+*.log
+sessions/
+*.sqlite
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Claude Code local config
+.claude/
+
+# Temp
+*.tmp
+scratch/

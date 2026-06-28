@@ -1,0 +1,12 @@
+# Normalise les fins de ligne : LF dans le dépôt, auto en checkout
+* text=auto eol=lf
+
+# Scripts PowerShell : conserver CRLF (Windows)
+*.ps1 text eol=crlf
+
+# Binaires
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff binary
+*.woff2 binary
