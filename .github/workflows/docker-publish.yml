@@ -16,7 +16,26 @@ env:
   IMAGE: ghcr.io/passepartoutfr/phantom-war-room
 
 jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t phantom:test .
+      - name: Container serves /api/health
+        run: |
+          docker run -d --name phantom -p 8765:8765 phantom:test
+          ok=0
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:8765/api/health >/dev/null; then ok=1; break; fi
+            sleep 2
+          done
+          echo "----- container logs -----"; docker logs phantom || true
+          if [ "$ok" != "1" ]; then echo "::error::container did not become healthy"; exit 1; fi
+          echo "✓ container healthy and serving"
+
   docker:
+    needs: smoke-test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
