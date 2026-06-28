@@ -10,7 +10,10 @@ import FixDrawer from './components/FixDrawer';
 import HistoryDrawer from './components/HistoryDrawer';
 import ToastStack from './components/ToastStack';
 import ErrorBoundary from './components/ErrorBoundary';
-import ThreatMap from './components/ThreatMap';
+import KillChain from './components/KillChain';
+import CinematicFX from './components/CinematicFX';
+import { setSoundEnabled } from './utils/sound';
+import AttackGlobe from './components/AttackGlobe';
 import NetworkConnections from './components/NetworkConnections';
 import ScanProgress from './components/ScanProgress';
 import OpsDashboard from './components/OpsDashboard';
@@ -30,6 +33,15 @@ export default function App() {
   const [redirectInfo, setRedirectInfo] = useState(null);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [fixOpen, setFixOpen] = useState(false);
+  const [soundOn, setSoundOn] = useState(false);
+
+  const toggleSound = useCallback(() => {
+    setSoundOn((on) => {
+      const next = !on;
+      setSoundEnabled(next);
+      return next;
+    });
+  }, []);
 
   useEffect(() => {
     fetch(`${API}/api/health`)
@@ -182,6 +194,8 @@ export default function App() {
         heatmap={heatmap}
         onOpenHistory={() => setHistoryOpen(true)}
         onOpenFix={() => setFixOpen(true)}
+        soundOn={soundOn}
+        onToggleSound={toggleSound}
       />
 
       <ScanProgress stats={stats} scanning={scanning} phase={phase} />
@@ -189,7 +203,9 @@ export default function App() {
       <div className="war-room">
         <section className="war-room__col war-room__col--left">
           <div className="war-room__map-stack">
-            <ThreatMap stats={stats} scanning={scanning} />
+            <ErrorBoundary compact>
+              <AttackGlobe stats={stats} scanning={scanning} />
+            </ErrorBoundary>
             <NetworkConnections stats={stats} />
           </div>
           <div className="war-room__graph">
@@ -203,8 +219,17 @@ export default function App() {
         </section>
 
         <section className="war-room__col war-room__col--center">
-          <OpsDashboard stats={stats} heatmap={heatmap} />
-          <ReconPanel events={sessionEvents} />
+          <div className="war-room__ops">
+            <OpsDashboard stats={stats} heatmap={heatmap} />
+          </div>
+          <div className="war-room__killchain">
+            <ErrorBoundary compact>
+              <KillChain vulns={vulnData} />
+            </ErrorBoundary>
+          </div>
+          <div className="war-room__recon">
+            <ReconPanel events={sessionEvents} />
+          </div>
           <div className="war-room__events">
             <EventConsole events={sessionEvents} />
           </div>
@@ -227,6 +252,12 @@ export default function App() {
         </section>
       </div>
 
+      <CinematicFX
+        events={sessionEvents}
+        scanning={scanning}
+        heatmap={heatmap}
+        sessionId={sessionId}
+      />
       <ToastStack events={sessionEvents} sessionId={sessionId} />
       <HistoryDrawer open={historyOpen} onClose={() => setHistoryOpen(false)} />
       <FixDrawer

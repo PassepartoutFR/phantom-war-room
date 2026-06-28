@@ -2,7 +2,7 @@ import { computeGrade } from '../utils/security';
 
 export default function Header({
   connected, session, phase, redirectInfo, deepEyeAvailable, stats, scanning, heatmap,
-  onOpenHistory, onOpenFix,
+  onOpenHistory, onOpenFix, soundOn, onToggleSound,
 }) {
   const hasData = heatmap?.score != null || stats.counts.vulns > 0;
   const grade = heatmap?.grade
@@ -68,6 +68,14 @@ export default function Header({
         </button>
         <button type="button" className="header__btn" onClick={onOpenHistory}>
           ⧉ HISTORIQUE
+        </button>
+        <button
+          type="button"
+          className={`header__btn header__btn--icon${soundOn ? ' header__btn--accent' : ''}`}
+          onClick={onToggleSound}
+          title={soundOn ? 'Couper le son' : 'Activer le son'}
+        >
+          {soundOn ? '🔊' : '🔇'}
         </button>
         {scanning && <span className="header__scanning">SCAN ACTIVE</span>}
       </div>
