@@ -132,68 +132,80 @@ export default function AttackGraph({ events, stats }) {
     const targetHost = stats?.geo?.host;
 
     for (const ev of relevant) {
-      if (ev.type === 'url_discovered') {
-        const id = ev.data.url;
-        const label = ev.data.path || safePath(ev.data.url);
-        const isApi = (ev.data.path || '').startsWith('/api/');
-        if (!cy.getElementById(id).length) {
-          cy.add({
-            group: 'nodes',
-            data: { id, label },
-            classes: isApi ? 'api-node' : '',
-          });
-        }
-      }
-
-      if (ev.type === 'external_connection') {
-        const id = `ext:${ev.data.host}`;
-        if (!cy.getElementById(id).length) {
-          cy.add({
-            group: 'nodes',
-            data: { id, label: ev.data.host },
-            classes: 'external-node',
-          });
-        }
-        if (targetHost) {
-          const edgeId = `target->${id}`;
-          const targetId = stats.started?.final_url || stats.started?.target;
-          if (targetId && !cy.getElementById(edgeId).length) {
-            if (!cy.getElementById(targetId).length) {
-              cy.add({
-                group: 'nodes',
-                data: { id: targetId, label: targetHost },
-                classes: 'target-node',
-              });
-            }
+      // Un évènement malformé ne doit jamais faire planter le graphe (ni l'app).
+      try {
+        if (ev.type === 'url_discovered') {
+          const id = ev.data.url;
+          if (!id) continue;
+          const label = ev.data.path || safePath(ev.data.url);
+          const isApi = (ev.data.path || '').startsWith('/api/');
+          if (!cy.getElementById(id).length) {
             cy.add({
-              group: 'edges',
-              data: { id: edgeId, source: targetId, target: id },
-              classes: 'external',
+              group: 'nodes',
+              data: { id, label },
+              classes: isApi ? 'api-node' : '',
             });
           }
         }
-      }
 
-      if (ev.type === 'graph_edge') {
-        const { source, target, relation, severity } = ev.data;
-        const isVuln = relation === 'vulnerable';
-        const isApi = relation === 'api_call' || relation === 'js_discovered';
-        const targetId = target;
-        if (isVuln && !cy.getElementById(targetId).length) {
-          cy.add({
-            group: 'nodes',
-            data: { id: targetId, label: target.split(':')[1] || 'vuln' },
-            classes: `vuln severity-${severity || 'high'}`,
-          });
+        if (ev.type === 'external_connection') {
+          const id = `ext:${ev.data.host}`;
+          if (!cy.getElementById(id).length) {
+            cy.add({
+              group: 'nodes',
+              data: { id, label: ev.data.host },
+              classes: 'external-node',
+            });
+          }
+          if (targetHost) {
+            const edgeId = `target->${id}`;
+            const targetId = stats.started?.final_url || stats.started?.target;
+            if (targetId && !cy.getElementById(edgeId).length) {
+              if (!cy.getElementById(targetId).length) {
+                cy.add({
+                  group: 'nodes',
+                  data: { id: targetId, label: targetHost },
+                  classes: 'target-node',
+                });
+              }
+              cy.add({
+                group: 'edges',
+                data: { id: edgeId, source: targetId, target: id },
+                classes: 'external',
+              });
+            }
+          }
         }
-        const edgeId = `${source}->${targetId}`;
-        if (!cy.getElementById(edgeId).length && cy.getElementById(source).length) {
-          cy.add({
-            group: 'edges',
-            data: { id: edgeId, source, target: targetId },
-            classes: [isVuln && 'vulnerable', isApi && 'api'].filter(Boolean).join(' '),
-          });
+
+        if (ev.type === 'graph_edge') {
+          const { source, target, relation, severity } = ev.data;
+          if (!source || !target) continue;
+          const isVuln = relation === 'vulnerable';
+          const isApi = relation === 'api_call' || relation === 'js_discovered';
+          const targetId = target;
+          if (isVuln && !cy.getElementById(targetId).length) {
+            cy.add({
+              group: 'nodes',
+              data: { id: targetId, label: target.split(':')[1] || 'vuln' },
+              classes: `vuln severity-${severity || 'high'}`,
+            });
+          }
+          const edgeId = `${source}->${targetId}`;
+          // n'ajoute l'edge QUE si les deux extrémités existent (sinon Cytoscape jette)
+          if (
+            !cy.getElementById(edgeId).length &&
+            cy.getElementById(source).length &&
+            cy.getElementById(targetId).length
+          ) {
+            cy.add({
+              group: 'edges',
+              data: { id: edgeId, source, target: targetId },
+              classes: [isVuln && 'vulnerable', isApi && 'api'].filter(Boolean).join(' '),
+            });
+          }
         }
+      } catch {
+        // donnée de graphe inattendue — on ignore cet évènement
       }
     }
 

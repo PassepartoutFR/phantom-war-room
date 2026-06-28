@@ -1062,6 +1062,32 @@ button.ghost {
 
 /* ── Toast (critical alert) ────────────────────────────────── */
 
+/* ── Error boundary fallback ───────────────────────────────── */
+
+.error-fallback {
+  height: 100%;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+  background: rgba(244, 63, 94, 0.04);
+}
+.error-fallback__title { font-size: 13px; font-weight: 700; color: var(--danger); letter-spacing: 0.04em; }
+.error-fallback__msg { font-size: 11px; color: var(--muted); max-width: 420px; word-break: break-word; line-height: 1.5; }
+.error-fallback__actions { display: flex; gap: 8px; margin-top: 4px; }
+.error-fallback--compact {
+  flex-direction: row;
+  gap: 12px;
+  font-size: 10px;
+  color: var(--muted);
+}
+.error-fallback--compact span { color: var(--warn); font-weight: 600; }
+.error-fallback--compact button { font-size: 9px; padding: 3px 10px; }
+
 .toast-stack {
   position: fixed; bottom: 16px; right: 16px; z-index: 300;
   display: flex; flex-direction: column; gap: 8px;

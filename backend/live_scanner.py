@@ -229,6 +229,10 @@ class LiveScanner:
                 ep = match.strip()
                 if not ep or ep.startswith(("data:", "javascript:", "mailto:", "#")):
                     continue
+                # ignore les template-literals non résolus extraits du JS minifié
+                # (ex: `${API}/api/...`) — faux endpoints qui polluent le scan
+                if "${" in ep or "}" in ep:
+                    continue
                 abs_url = urljoin(page_url, ep)
                 parsed = urlparse(abs_url)
                 if parsed.netloc and parsed.netloc != base_netloc:

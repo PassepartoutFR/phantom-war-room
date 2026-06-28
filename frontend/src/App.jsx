@@ -9,6 +9,7 @@ import SecurityPosture from './components/SecurityPosture';
 import FixDrawer from './components/FixDrawer';
 import HistoryDrawer from './components/HistoryDrawer';
 import ToastStack from './components/ToastStack';
+import ErrorBoundary from './components/ErrorBoundary';
 import ThreatMap from './components/ThreatMap';
 import NetworkConnections from './components/NetworkConnections';
 import ScanProgress from './components/ScanProgress';
@@ -192,7 +193,9 @@ export default function App() {
             <NetworkConnections stats={stats} />
           </div>
           <div className="war-room__graph">
-            <AttackGraph events={sessionEvents} stats={stats} />
+            <ErrorBoundary compact>
+              <AttackGraph events={sessionEvents} stats={stats} />
+            </ErrorBoundary>
           </div>
           <div className="war-room__waterfall">
             <TrafficWaterfall events={sessionEvents} scanning={scanning} />
